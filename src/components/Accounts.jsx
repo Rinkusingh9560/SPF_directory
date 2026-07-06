@@ -1,10 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import AddAccountModal from "./AddAccountModal";
 
 import {
-  UserCheck,
-  Handshake,
   Mail,
   Pencil,
   MessageCircle,
@@ -20,34 +17,79 @@ import {
 
 const AccountsData = [
   {
+    id: 1,
     name: "ABC Pvt Ltd",
-    website: "www.abc.com",
-    type: "Customer",
-    phone: "+91 9876543210",
-    owner: "Rinku Singh",
-    city: "Delhi",
-    country: "India",
-    created: "2026-04-15",
+    category: "Customer",
+    companyName: "ABC Private Limited",
+    location: "Delhi, India",
+    address: "14 Connaught Place, New Delhi, Delhi 110001",
+    userPortalRoles: ["Admin", "Approver", "Viewer"],
+    sales: "Enabled",
+    purchase: "Enabled",
+    finance: "Enabled",
+    cin: "L12345DL2020PTC111111",
+    contacts: [
+      {
+        name: "Rinku Singh",
+        email: "rinku@abc.com",
+        contact: "+91 9876543210",
+        designation: "Sales Head",
+      },
+      {
+        name: "Neha Arora",
+        email: "neha@abc.com",
+        contact: "+91 9811111111",
+        designation: "Finance Manager",
+      },
+    ],
   },
   {
+    id: 2,
     name: "XYZ Corp",
-    website: "www.xyz.com",
-    type: "Partner",
-    phone: "+91 9123456780",
-    owner: "Akshay",
-    city: "Mumbai",
-    country: "India",
-    created: "2026-04-12",
+    category: "Partner",
+    companyName: "XYZ Corporation",
+    location: "Mumbai, India",
+    address: "22 Nariman Point, Mumbai, Maharashtra 400021",
+    userPortalRoles: ["Manager", "Viewer"],
+    sales: "Enabled",
+    purchase: "Enabled",
+    finance: "Disabled",
+    cin: "L67890MH2019PLC222222",
+    contacts: [
+      {
+        name: "Akshay Mehta",
+        email: "akshay@xyz.com",
+        contact: "+91 9123456780",
+        designation: "Purchase Lead",
+      },
+    ],
   },
   {
+    id: 3,
     name: "TechNova",
-    website: "www.technova.com",
-    type: "Customer",
-    phone: "+91 9988776655",
-    owner: "Rohit",
-    city: "Bangalore",
-    country: "India",
-    created: "2026-04-10",
+    category: "Customer",
+    companyName: "TechNova Solutions",
+    location: "Bengaluru, India",
+    address: "7 Indiranagar, Bengaluru, Karnataka 560038",
+    userPortalRoles: ["Admin", "Analyst"],
+    sales: "Enabled",
+    purchase: "Disabled",
+    finance: "Enabled",
+    cin: "L54321KA2021PTC333333",
+    contacts: [
+      {
+        name: "Rohit Verma",
+        email: "rohit@technova.com",
+        contact: "+91 9988776655",
+        designation: "Operations Manager",
+      },
+      {
+        name: "Sneha Rao",
+        email: "sneha@technova.com",
+        contact: "+91 9900000000",
+        designation: "Accounts Executive",
+      },
+    ],
   },
 ];
 
@@ -58,7 +100,6 @@ export default function Accounts() {
   const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState("");
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState("All");
 
   /* FILTER */
@@ -71,7 +112,7 @@ export default function Accounts() {
     const matchesFilter =
       activeFilter === "All"
         ? true
-        : account.type === activeFilter;
+        : account.category === activeFilter;
 
     return matchesSearch && matchesFilter;
   });
@@ -296,7 +337,8 @@ export default function Accounts() {
       {/* TABLE */}
 
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[1900px] text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
               <th className="p-3 w-12 text-center">
@@ -308,39 +350,39 @@ export default function Accounts() {
               </th>
 
               <th className="p-3 text-left">
-                Account Name
+                Customer name/Company name
               </th>
 
               <th className="p-3 text-left">
-                Website
+                Location/Address
               </th>
 
               <th className="p-3 text-left">
-                Type
+                User Portal Roles
               </th>
 
               <th className="p-3 text-left">
-                Phone
+                Sales
               </th>
 
               <th className="p-3 text-left">
-                Owner
+                Purchase
               </th>
 
               <th className="p-3 text-left">
-                City
+                Finance
               </th>
 
               <th className="p-3 text-left">
-                Country
+                CIN
               </th>
 
               <th className="p-3 text-left">
-                Created
+                Multiple Point of Contacts
               </th>
 
               <th className="p-3 text-left">
-                <MoreHorizontal size={14} />
+                Action
               </th>
             </tr>
           </thead>
@@ -348,8 +390,8 @@ export default function Accounts() {
           <tbody>
             {filtered.map((account, index) => (
               <tr
-                onClick={() => navigate(`/accounts/${account.id}`)}
-                className="border-t border-slate-100 hover:bg-slate-50 transition cursor-pointer"
+                key={account.id}
+                className="border-t border-slate-100 hover:bg-slate-50 transition"
               >
                 <td className="p-3 text-center">
                   <input
@@ -375,65 +417,120 @@ export default function Accounts() {
 
                       <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                         <Building2 size={11} />
-                        Business Account
+                        {account.companyName}
                       </div>
                     </div>
                   </div>
                 </td>
 
-                {/* WEBSITE */}
-
-                <td className="p-3 text-blue-600">
-                  {account.website}
+                <td className="p-3 min-w-[260px] text-slate-700">
+                  <div className="font-medium text-slate-800">
+                    {account.location}
+                  </div>
+                  <div className="text-xs text-slate-500 mt-1">
+                    {account.address}
+                  </div>
                 </td>
 
-                {/* TYPE */}
+                <td className="p-3 min-w-[220px]">
+                  <div className="flex flex-wrap gap-2">
+                    {account.userPortalRoles.map((role) => (
+                      <span
+                        key={role}
+                        className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+                      >
+                        {role}
+                      </span>
+                    ))}
+                  </div>
+                </td>
 
-                <td className="p-3">
-                  <span
-                    className={`flex items-center w-fit gap-1 px-2.5 py-1 text-xs rounded-full font-medium ${
-                      account.type === "Customer"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-blue-100 text-blue-700"
-                    }`}
-                  >
-                    {account.type === "Customer" ? (
-                      <UserCheck size={12} />
-                    ) : (
-                      <Handshake size={12} />
-                    )}
-
-                    {account.type}
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                    {account.sales}
                   </span>
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {account.phone}
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                    account.purchase === "Enabled"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-slate-200 text-slate-600"
+                  }`}>
+                    {account.purchase}
+                  </span>
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {account.owner}
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                    account.finance === "Enabled"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-slate-200 text-slate-600"
+                  }`}>
+                    {account.finance}
+                  </span>
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {account.city}
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {account.cin}
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {account.country}
+                <td className="p-3 min-w-[340px] text-slate-700">
+                  <div className="space-y-3">
+                    {account.contacts.map((contact) => (
+                      <div
+                        key={`${account.id}-${contact.email}`}
+                        className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+                      >
+                        <div className="font-medium text-slate-800">
+                          {contact.name}
+                        </div>
+                        <div className="text-xs text-slate-500 mt-1">
+                          {contact.designation}
+                        </div>
+                        <div className="text-xs text-slate-600 mt-2">
+                          {contact.email}
+                        </div>
+                        <div className="text-xs text-slate-600">
+                          {contact.contact}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {account.created}
-                </td>
+                <td className="p-3 text-slate-500">
+                  <div className="relative inline-block group">
+                    <button
+                      type="button"
+                      className="rounded-md p-1 hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <MoreHorizontal size={16} />
+                    </button>
 
-                <td className="p-3 cursor-pointer text-slate-500 hover:text-slate-700">
-                  <MoreHorizontal size={16} />
+                    <div className="invisible absolute right-0 top-full z-20 mt-2 w-32 rounded-lg border border-slate-200 bg-white py-1 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    </div>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
 
         {/* EMPTY */}
 
@@ -498,7 +595,7 @@ export default function Accounts() {
                   </div>
 
                   <div className="text-sm text-slate-500">
-                    {selectedAccounts[0].type}
+                    {selectedAccounts[0].companyName}
                   </div>
                 </div>
               </div>

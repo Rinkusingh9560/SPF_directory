@@ -1,6 +1,5 @@
 import {useState } from "react";
 import AddLeadModal from "./addlead";
-import { useNavigate } from "react-router-dom";
 
 import {
   Mail,
@@ -21,31 +20,49 @@ const leadsData = [
     name: "Rinku Singh",
     id: 1,
     initials: "RS",
+    source: "Website",
     status: "New",
     mobile: "+91 9650394795",
     email: "rinku@email.com",
-    owner: "Akshay",
-    created: "2026-04-15",
+    address: "14 MG Road",
+    city: "Bengaluru",
+    pincode: "560001",
+    notes: "Interested in enterprise plan",
+    priority: "High",
+    updatedAt: "2026-04-15",
+    companyName: "RS Ventures",
   },
   {
     name: "Akshay Mehta",
     id: 2,
     initials: "AM",
+    source: "Referral",
     status: "Converted",
     mobile: "+91 9876543210",
     email: "akshay@email.com",
-    owner: "Rohit",
-    created: "2026-04-12",
+    address: "22 Park Street",
+    city: "Kolkata",
+    pincode: "700016",
+    notes: "Converted after product demo",
+    priority: "Medium",
+    updatedAt: "2026-04-12",
+    companyName: "Mehta Industries",
   },
   {
     name: "Virat Sharma",
     id: 3,
     initials: "VS",
+    source: "Google Ads",
     status: "Open",
     mobile: "+91 9988776655",
     email: "virat@email.com",
-    owner: "Rinku",
-    created: "2026-04-10",
+    address: "7 Civil Lines",
+    city: "Jaipur",
+    pincode: "302006",
+    notes: "Requested pricing follow-up",
+    priority: "Low",
+    updatedAt: "2026-04-10",
+    companyName: "Sharma Traders",
   },
 ];
 
@@ -59,8 +76,6 @@ export default function Leads() {
 
   // FILTER STATE
   const [activeFilter, setActiveFilter] = useState("All");
-
-  const navigate = useNavigate();
 
   // FILTERED DATA
   const filtered = leadsData.filter((lead) => {
@@ -298,7 +313,8 @@ export default function Leads() {
       {/* TABLE */}
 
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[1550px] text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
               <th className="p-3 w-12 text-center">
@@ -310,14 +326,23 @@ export default function Leads() {
               </th>
 
               <th className="p-3 text-left">Lead Name</th>
-              <th className="p-3 text-left">Status</th>
-              <th className="p-3 text-left">Mobile</th>
+              <th className="p-3 text-left">Source</th>
+              <th className="p-3 text-left">Contact</th>
               <th className="p-3 text-left">Email</th>
-              <th className="p-3 text-left">Owner</th>
-              <th className="p-3 text-left">Created</th>
+              <th className="p-3 text-left">Address</th>
+              <th className="p-3 text-left">City</th>
+              <th className="p-3 text-left">Pincode</th>
+              <th className="p-3 text-left">Status</th>
+              <th className="p-3 text-left">Notes</th>
+              <th className="p-3 text-left">Priority</th>
+              <th className="p-3 text-left">Last Updated</th>
+              <th className="p-3 text-left">Company Name</th>
 
               <th className="p-3 text-left">
-                <MoreHorizontal size={14} />
+                <span className="inline-flex items-center gap-1">
+                  <MoreHorizontal size={14} />
+                  Actions
+                </span>
               </th>
             </tr>
           </thead>
@@ -325,9 +350,8 @@ export default function Leads() {
           <tbody>
             {filtered.map((lead, index) => (
               <tr
-                onClick={() => navigate(`/leads/${lead.id}`)}
                 key={index}
-                className="border-t border-slate-100 hover:bg-slate-50 transition cursor-pointer"
+                className="border-t border-slate-100 hover:bg-slate-50 transition"
               >
                 <td className="p-3 text-center">
                   <input
@@ -359,7 +383,29 @@ export default function Leads() {
                   </div>
                 </td>
 
-                {/* STATUS */}
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.source}
+                </td>
+
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.mobile}
+                </td>
+
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.email}
+                </td>
+
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.address}
+                </td>
+
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.city}
+                </td>
+
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.pincode}
+                </td>
 
                 <td className="p-3">
                   <span
@@ -375,29 +421,54 @@ export default function Leads() {
                   </span>
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {lead.mobile}
+                <td className="p-3 text-slate-700 min-w-[220px]">
+                  {lead.notes}
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {lead.email}
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.priority}
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {lead.owner}
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.updatedAt}
                 </td>
 
-                <td className="p-3 text-slate-700">
-                  {lead.created}
+                <td className="p-3 text-slate-700 whitespace-nowrap">
+                  {lead.companyName}
                 </td>
 
-                <td className="p-3 cursor-pointer text-slate-500 hover:text-slate-700">
-                  <MoreHorizontal size={16} />
+                <td className="p-3 text-slate-500">
+                  <div className="relative inline-block group">
+                    <button
+                      type="button"
+                      className="rounded-md p-1 hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <MoreHorizontal size={16} />
+                    </button>
+
+                    <div className="invisible absolute right-0 top-full z-20 mt-2 w-32 rounded-lg border border-slate-200 bg-white py-1 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    </div>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
 
         {/* EMPTY */}
 

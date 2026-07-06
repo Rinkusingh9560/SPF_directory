@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import AddDealDrawer from "./AddDealDrawer";
 
 import {
@@ -18,65 +17,86 @@ import {
 
 const dealsData = [
   {
-    id: "D-001",
-    name: "Website Redesign",
-    value: "₹50,000",
-    company: "TechCorp",
-    owner: "Rinku",
-    stage: "Open",
-    created: "2026-04-15",
+    uniqueId: "D-001",
+    accountManager: "Rinku Singh",
+    customerName: "TechCorp",
+    customerPoNumber: "PO-2026-101",
+    poDate: "2026-04-15",
+    poValue: "Rs. 50,000",
+    tax: "18%",
+    warrantyValidity: "12 Months",
+    otherBudgetEstimation: "Rs. 8,000",
+    gstNumber: "29ABCDE1234F1Z5",
+    paymentTerms: "50% advance, 50% on delivery",
+    uploadPo: "techcorp-po.pdf",
+    emd: "Rs. 5,000",
+    bankGuarantee: "Available",
+    contactDetails: "Priya Sharma | priya@techcorp.com | +91 9876543210",
+    deliveryDetails: "Delivery to Bengaluru HQ within 2 weeks",
+    description: "Website redesign with CMS migration",
+    licenseKey: "LIC-TC-2026-001",
   },
   {
-    id: "D-002",
-    name: "Mobile App Deal",
-    value: "₹1,20,000",
-    company: "StartupX",
-    owner: "Akshay",
-    stage: "Won",
-    created: "2026-04-12",
+    uniqueId: "D-002",
+    accountManager: "Akshay Mehta",
+    customerName: "StartupX",
+    customerPoNumber: "PO-2026-204",
+    poDate: "2026-04-12",
+    poValue: "Rs. 1,20,000",
+    tax: "18%",
+    warrantyValidity: "24 Months",
+    otherBudgetEstimation: "Rs. 15,000",
+    gstNumber: "27XYZDE5678G1Z2",
+    paymentTerms: "30 days credit",
+    uploadPo: "startupx-po.pdf",
+    emd: "Rs. 10,000",
+    bankGuarantee: "Pending",
+    contactDetails: "Aman Gupta | aman@startupx.com | +91 9123456780",
+    deliveryDetails: "Phased rollout for Android and iOS",
+    description: "Mobile app development and deployment support",
+    licenseKey: "LIC-SX-2026-002",
   },
   {
-    id: "D-003",
-    name: "CRM Implementation",
-    value: "₹80,000",
-    company: "Vault CRM",
-    owner: "Rohit",
-    stage: "Open",
-    created: "2026-04-10",
+    uniqueId: "D-003",
+    accountManager: "Rohit Verma",
+    customerName: "Vault CRM",
+    customerPoNumber: "PO-2026-309",
+    poDate: "2026-04-10",
+    poValue: "Rs. 80,000",
+    tax: "18%",
+    warrantyValidity: "6 Months",
+    otherBudgetEstimation: "Rs. 12,000",
+    gstNumber: "07LMNOP9012Q1Z7",
+    paymentTerms: "100% on installation",
+    uploadPo: "vaultcrm-po.pdf",
+    emd: "Not Required",
+    bankGuarantee: "Not Applicable",
+    contactDetails: "Neeraj Sethi | neeraj@vaultcrm.com | +91 9988776655",
+    deliveryDetails: "On-site implementation at client office",
+    description: "CRM implementation with data migration",
+    licenseKey: "LIC-VC-2026-003",
   },
 ];
 
-export default function Deals({type}) {
+export default function Deals({ type }) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState([]);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState("");
   const [openAddDeal, setOpenAddDeal] = useState(false);
-  const navigate = useNavigate();
 
-  // FILTER STATE
   const [activeFilter, setActiveFilter] = useState("All");
 
-  // FILTERED DATA
   const filtered = dealsData.filter((deal) => {
-    const matchesSearch = deal.name
+    const matchesSearch = deal.customerName
       .toLowerCase()
       .includes(search.toLowerCase());
 
-    const matchesFilter =
-      activeFilter === "All"
-        ? true
-        : activeFilter === "Open"
-        ? deal.stage === "Open"
-        : deal.stage === "Won";
-
-    return matchesSearch && matchesFilter;
+    return activeFilter === "All" ? matchesSearch : matchesSearch;
   });
 
   const selectedDeals = selected.map((i) => filtered[i]);
-
-  /* ---------------- SELECT ---------------- */
 
   const toggleSelectAll = (e) => {
     if (e.target.checked) {
@@ -94,14 +114,12 @@ export default function Deals({type}) {
     );
   };
 
-  /* ---------------- ACTIONS ---------------- */
-
   const handleExport = () => {
     console.log("Export:", selectedDeals);
   };
 
   const handleImport = () => {
-    setToast("Deals imported successfully ✅");
+    setToast("Deals imported successfully");
 
     setTimeout(() => {
       setToast("");
@@ -114,7 +132,7 @@ export default function Deals({type}) {
     setTimeout(() => {
       setSyncing(false);
 
-      setToast("Sync completed ✅");
+      setToast("Sync completed");
 
       setTimeout(() => {
         setToast("");
@@ -124,20 +142,14 @@ export default function Deals({type}) {
 
   return (
     <div className="ml-[60px]  p-6 pt-20 bg-[#F1F5F9] min-h-screen">
-      {/* TOAST */}
-
       {toast && (
         <div className="fixed top-20 right-6 bg-black text-white px-4 py-2 rounded shadow z-50 text-sm">
           {toast}
         </div>
       )}
 
-      {/* BULK ACTION BAR */}
-
       {selected.length > 0 && (
         <div className="sticky top-14 z-40 bg-white border border-slate-200 rounded-lg mb-4 px-4 py-2 flex items-center justify-between shadow-sm">
-          {/* LEFT */}
-
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium text-slate-700">
               {selected.length} Deals selected
@@ -145,8 +157,6 @@ export default function Deals({type}) {
 
             <div className="h-5 w-px bg-slate-300"></div>
           </div>
-
-          {/* RIGHT */}
 
           <div className="flex items-center gap-2">
             <button className="flex items-center gap-1 px-3 py-1.5 text-sm border border-slate-200 rounded hover:bg-slate-50">
@@ -180,11 +190,7 @@ export default function Deals({type}) {
         </div>
       )}
 
-      {/* HEADER */}
-
       <div className="flex justify-between items-center mb-4">
-        {/* LEFT */}
-
         <div>
           <h1 className="text-2xl font-black text-slate-800">
             Deals
@@ -194,8 +200,6 @@ export default function Deals({type}) {
             Deals &gt; List | Total Deals: {filtered.length}
           </p>
         </div>
-
-        {/* RIGHT */}
 
         <div className="flex items-center gap-2">
           <button
@@ -236,12 +240,8 @@ export default function Deals({type}) {
         </div>
       </div>
 
-      {/* FILTER + SEARCH */}
-
       <div className="bg-white border border-slate-200 rounded-lg p-3 mb-4">
         <div className="flex items-center gap-3 flex-wrap">
-          {/* SEARCH */}
-
           <input
             type="text"
             placeholder="Search deals..."
@@ -249,8 +249,6 @@ export default function Deals({type}) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-
-          {/* FILTERS */}
 
           <button
             onClick={() => setActiveFilter("All")}
@@ -262,143 +260,145 @@ export default function Deals({type}) {
           >
             All Deals
           </button>
-
-          <button
-            onClick={() => setActiveFilter("Open")}
-            className={`px-4 py-2 rounded-full text-sm transition ${
-              activeFilter === "Open"
-                ? "bg-blue-600 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-            }`}
-          >
-            Open
-          </button>
-
-          <button
-            onClick={() => setActiveFilter("Won")}
-            className={`px-4 py-2 rounded-full text-sm transition ${
-              activeFilter === "Won"
-                ? "bg-blue-600 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-            }`}
-          >
-            Won
-          </button>
         </div>
       </div>
 
-      {/* TABLE */}
-
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="p-3 w-12 text-center">
-                <input
-                  type="checkbox"
-                  onChange={toggleSelectAll}
-                  className="cursor-pointer"
-                />
-              </th>
-
-              <th className="p-3 text-left">Deal Name</th>
-              <th className="p-3 text-left">Value</th>
-              <th className="p-3 text-left">Company</th>
-              <th className="p-3 text-left">Owner</th>
-              <th className="p-3 text-left">Stage</th>
-              <th className="p-3 text-left">Created</th>
-
-              <th className="p-3 text-left">
-                <MoreHorizontal size={14} />
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {filtered.map((deal, index) => (
-              <tr
-                onClick={() => navigate(`/deals/${deal.id}`)}
-                key={index}
-                className="border-t border-slate-100 hover:bg-slate-50 transition cursor-pointer"
-              >
-                <td className="p-3 text-center">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[2600px] text-sm">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="p-3 w-12 text-center">
                   <input
                     type="checkbox"
-                    checked={selected.includes(index)}
-                    onChange={() => toggleRow(index)}
+                    onChange={toggleSelectAll}
                     className="cursor-pointer"
                   />
-                </td>
+                </th>
 
-                {/* DEAL NAME */}
-
-                <td className="p-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center">
-                      <Briefcase size={16} />
-                    </div>
-
-                    <div>
-                      <div className="font-semibold text-slate-800">
-                        {deal.name}
-                      </div>
-
-                      <div className="text-xs text-slate-500 mt-0.5">
-                        {deal.id}
-                      </div>
-                    </div>
-                  </div>
-                </td>
-
-                {/* VALUE */}
-
-                <td className="p-3 font-semibold text-slate-800">
-                  {deal.value}
-                </td>
-
-                {/* COMPANY */}
-
-                <td className="p-3 text-slate-700">
-                  {deal.company}
-                </td>
-
-                {/* OWNER */}
-
-                <td className="p-3 text-slate-700">
-                  {deal.owner}
-                </td>
-
-                {/* STAGE */}
-
-                <td className="p-3">
-                  <span
-                    className={`px-2.5 py-1 text-xs rounded-full font-medium ${
-                      deal.stage === "Open"
-                        ? "bg-blue-100 text-blue-700"
-                        : "bg-green-100 text-green-700"
-                    }`}
-                  >
-                    {deal.stage}
-                  </span>
-                </td>
-
-                {/* CREATED */}
-
-                <td className="p-3 text-slate-700">
-                  {deal.created}
-                </td>
-
-                {/* ACTION */}
-
-                <td className="p-3 cursor-pointer text-slate-500 hover:text-slate-700">
-                  <MoreHorizontal size={16} />
-                </td>
+                <th className="p-3 text-left">Unique ID</th>
+                <th className="p-3 text-left">Account Manager</th>
+                <th className="p-3 text-left">Customer Name</th>
+                <th className="p-3 text-left">Customer PO Number</th>
+                <th className="p-3 text-left">PO Date</th>
+                <th className="p-3 text-left">PO Value</th>
+                <th className="p-3 text-left">Tax</th>
+                <th className="p-3 text-left">Warranty Validity</th>
+                <th className="p-3 text-left">Other Budget Estimation</th>
+                <th className="p-3 text-left">GST Number</th>
+                <th className="p-3 text-left">Payment Terms</th>
+                <th className="p-3 text-left">Upload PO</th>
+                <th className="p-3 text-left">EMD</th>
+                <th className="p-3 text-left">Bank Guarantee</th>
+                <th className="p-3 text-left">Contact Details</th>
+                <th className="p-3 text-left">Delivery Details</th>
+                <th className="p-3 text-left">Description</th>
+                <th className="p-3 text-left">License Key</th>
+                <th className="p-3 text-left">Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
 
-        {/* EMPTY */}
+            <tbody>
+              {filtered.map((deal, index) => (
+                <tr
+                  key={deal.uniqueId}
+                  className="border-t border-slate-100 hover:bg-slate-50 transition"
+                >
+                  <td className="p-3 text-center">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(index)}
+                      onChange={() => toggleRow(index)}
+                      className="cursor-pointer"
+                    />
+                  </td>
+
+                  <td className="p-3 font-semibold text-slate-800 whitespace-nowrap">
+                    {deal.uniqueId}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.accountManager}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.customerName}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.customerPoNumber}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.poDate}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap font-medium">
+                    {deal.poValue}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.tax}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.warrantyValidity}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.otherBudgetEstimation}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.gstNumber}
+                  </td>
+                  <td className="p-3 min-w-[220px] text-slate-700">
+                    {deal.paymentTerms}
+                  </td>
+                  <td className="p-3 text-blue-600 whitespace-nowrap">
+                    {deal.uploadPo}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.emd}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.bankGuarantee}
+                  </td>
+                  <td className="p-3 min-w-[260px] text-slate-700">
+                    {deal.contactDetails}
+                  </td>
+                  <td className="p-3 min-w-[240px] text-slate-700">
+                    {deal.deliveryDetails}
+                  </td>
+                  <td className="p-3 min-w-[260px] text-slate-700">
+                    {deal.description}
+                  </td>
+                  <td className="p-3 text-slate-700 whitespace-nowrap">
+                    {deal.licenseKey}
+                  </td>
+                  <td className="p-3 text-slate-500">
+                    <div className="relative inline-block group">
+                      <button
+                        type="button"
+                        className="rounded-md p-1 hover:bg-slate-100 hover:text-slate-700"
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+
+                      <div className="invisible absolute right-0 top-full z-20 mt-2 w-32 rounded-lg border border-slate-200 bg-white py-1 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
+                        <button
+                          type="button"
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                        >
+                          <Pencil size={14} />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 size={14} />
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {filtered.length === 0 && (
           <div className="py-10 text-center text-slate-500 text-sm">
@@ -407,14 +407,10 @@ export default function Deals({type}) {
         )}
       </div>
 
-      {/* ADD DEAL DRAWER */}
-
       <AddDealDrawer
         isOpen={openAddDeal}
         onClose={() => setOpenAddDeal(false)}
       />
-
-      {/* OVERLAY */}
 
       {openDrawer && (
         <div
@@ -422,8 +418,6 @@ export default function Deals({type}) {
           className="fixed inset-0 bg-black/30 z-40"
         />
       )}
-
-      {/* SIDE DRAWER */}
 
       <div
         className={`fixed top-0 right-0 h-full w-[320px] bg-white shadow-xl z-50 transform transition-transform duration-300 ${
@@ -439,12 +433,10 @@ export default function Deals({type}) {
         </div>
 
         <div className="p-4 space-y-4">
-          {/* MULTI */}
-
           {selected.length > 1 && (
             <>
               {selectedDeals.map((deal, i) => (
-                <div key={i}>• {deal.name}</div>
+                <div key={i}>- {deal.customerName}</div>
               ))}
 
               <button className="w-full bg-blue-600 text-white py-2 rounded-lg mt-4">
@@ -452,8 +444,6 @@ export default function Deals({type}) {
               </button>
             </>
           )}
-
-          {/* SINGLE */}
 
           {selected.length === 1 && (
             <>
@@ -464,11 +454,11 @@ export default function Deals({type}) {
 
                 <div>
                   <div className="font-semibold">
-                    {selectedDeals[0].name}
+                    {selectedDeals[0].customerName}
                   </div>
 
                   <div className="text-sm text-slate-500">
-                    {selectedDeals[0].stage}
+                    {selectedDeals[0].uniqueId}
                   </div>
                 </div>
               </div>
@@ -476,23 +466,23 @@ export default function Deals({type}) {
               <div className="space-y-2 text-sm">
                 <div>
                   <span className="font-medium">
-                    Company:
+                    Account Manager:
                   </span>{" "}
-                  {selectedDeals[0].company}
+                  {selectedDeals[0].accountManager}
                 </div>
 
                 <div>
                   <span className="font-medium">
-                    Value:
+                    PO Value:
                   </span>{" "}
-                  {selectedDeals[0].value}
+                  {selectedDeals[0].poValue}
                 </div>
 
                 <div>
                   <span className="font-medium">
-                    Owner:
+                    Payment Terms:
                   </span>{" "}
-                  {selectedDeals[0].owner}
+                  {selectedDeals[0].paymentTerms}
                 </div>
               </div>
 
@@ -503,8 +493,6 @@ export default function Deals({type}) {
             </>
           )}
 
-          {/* EMPTY */}
-
           {selected.length === 0 && (
             <p className="text-slate-500 text-sm">
               No deal selected
@@ -512,16 +500,6 @@ export default function Deals({type}) {
           )}
         </div>
       </div>
-
-      {/* DRAWER BUTTON */}
-
-      {/* <div
-        onClick={() => setOpenDrawer(!openDrawer)}
-        className="fixed right-0 top-1/2 h-[120px] w-[40px] bg-blue-600 text-white flex items-center justify-center rotate-180 cursor-pointer z-50 shadow-lg"
-        style={{ writingMode: "vertical-rl" }}
-      >
-        Details
-      </div> */}
     </div>
   );
 }
