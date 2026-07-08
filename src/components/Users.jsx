@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AddUserDrawer from "./AddUserDrawer";
 import {
   Mail,
   Pencil,
@@ -57,6 +58,7 @@ export default function Users() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
+  const [isAddUserOpen, setIsAddUserOpen] = useState(false);
 
   /* FILTER */
 
@@ -231,7 +233,8 @@ export default function Users() {
             Sync
           </button>
 
-          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
+          <button  onClick={() => setIsAddUserOpen(true)}
+           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
             + Add User
           </button>
         </div>
@@ -486,6 +489,15 @@ export default function Users() {
       >
         Details
       </div>
+
+      {/* ADD USER DRAWER */}
+
+            <AddUserDrawer
+                isOpen={isAddUserOpen}
+                onClose={() => setIsAddUserOpen(false)}
+            />
+
+
     </div>
   );
 }

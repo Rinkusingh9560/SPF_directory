@@ -15,6 +15,8 @@ import {
   BarChart3,
 } from "lucide-react";
 
+import { loginUser } from "../api/auth";
+
 export default function Login() {
   const [form, setForm] = useState({
     email: "",
@@ -64,25 +66,34 @@ export default function Login() {
     return Object.keys(temp).length === 0;
   };
 
-  const handleLogin = () => {
-    if (!validate()) return;
+    const handleLogin = async () => {
+        if (!validate()) return;
 
-    setLoading(true);
+        try {
+            setLoading(true);
 
-    setTimeout(() => {
-      setLoading(false);
+            const { data } = await loginUser({
+            login: form.email,
+            password: form.password,
+            });
 
-      alert("Login Successful");
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("user", JSON.stringify(data.user));
 
-      /**
-       * Later replace with API
-       *
-       * axios.post(...)
-       * navigate("/dashboard")
-       *
-       */
-    }, 1800);
-  };
+            alert(data.message);
+
+            window.location.href = "/";
+
+        } catch (error) {
+            if (error.response) {
+            alert(error.response.data.message);
+            } else {
+            alert("Unable to connect to server.");
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
 
   return (
     <div className="min-h-screen bg-slate-100 flex">
