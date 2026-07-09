@@ -9,6 +9,7 @@ import {
   DollarSign,
   Clock,
   ShieldCheck,
+  X, Ban, RotateCcw,FileEdit
 } from "lucide-react";
 import AddDealFinanceDrawer from "./AddDealFinance";
 import AddDealPurchaseDrawer from "./AddDealPurchase";
@@ -26,7 +27,7 @@ export default function DealDetails() {
   // This should eventually come from Login Context / Redux / JWT
   // sales | purchase | finance | admin
 
-  const currentRole = "finance";
+  const currentRole = "sales";
 
   /*******************************
    * Role Permissions
@@ -307,6 +308,26 @@ const tabs = [
 
         <div className="flex items-center gap-3">
 
+          {access.sales.edit && (
+            <button 
+            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+
+            <Ban size={15} />
+              Cancel Deal
+
+            </button>
+          )}
+          {access.sales.edit && (
+            <button 
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+
+              <FileEdit size={15} />
+
+              Ammend
+
+            </button>
+          )}
+
           {access.purchase.edit && (
             <button 
             onClick={() => setPurchaseModal(true)} 
@@ -528,6 +549,31 @@ const tabs = [
                       updateField(
                         "sales",
                         "bankGuarantee",
+                        v
+                      )
+                    }
+                  />
+                  <Field
+                    label="Status"
+                    value={dealData.sales.emd}
+                    editable={access.sales.edit}
+                    onChange={(v) =>
+                      updateField(
+                        "sales",
+                        "emd",
+                        v
+                      )
+                    }
+                  />
+
+                  <Field
+                    label="Payment Received"
+                    value={dealData.sales.emd}
+                    editable={access.sales.edit}
+                    onChange={(v) =>
+                      updateField(
+                        "sales",
+                        "emd",
                         v
                       )
                     }
@@ -895,6 +941,8 @@ const tabs = [
 
             <div className="space-y-3">
 
+              
+
               {activities.map((activity, index) => (
 
                 <div
@@ -938,7 +986,7 @@ const tabs = [
 
         <div className="space-y-6">
 
-          <Card title="Contacts (1)">
+          <Card title="Customer Details">
             <div className="border rounded-lg p-3 hover:bg-gray-50 cursor-pointer">
               <p className="font-medium text-blue-600">F1 Infotech pvt ltd</p>
               <p className="text-xs text-gray-500">Name: Rinku Singh</p>

@@ -35,12 +35,12 @@ function App() {
         <Route path="/leads" element={<LeadsPage/>} />
         <Route path="/deals" element={<DealsPage/>} />
         <Route path="/tasks" element={<TasksPage/>} />
-        <Route path="/accounts" element={<AccountsPage/>} />
+        <Route path="/customers" element={<AccountsPage/>} />
         <Route path="/contacts" element={<ContactsPage/>} />
         <Route path="/calls" element={<CallsPage/>} />
         <Route path="/emails" element={<EmailsPage/>} />
         <Route path="/leads/:id" element={<LeadDetailsPage/>} />
-        <Route path="/accounts/:id" element={<AccountDetailsPage/>} />
+        <Route path="/customers/:id" element={<AccountDetailsPage/>} />
         <Route path="/contacts/:id" element={<ContactDetailsPage/>} />
         <Route path="/deals/:id" element={<DealDetailsPage/>} />
         <Route path="/rolehierarchy" element={<RoleHierarchy/>}/>

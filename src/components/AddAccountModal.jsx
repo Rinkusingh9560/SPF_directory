@@ -4,10 +4,10 @@ import { X, Search } from "lucide-react";
 /* ---------------- SECTIONS ---------------- */
 const allSections = [
   "About",
-  "Get in Touch",
-  "Billing Address",
-  "Shipping Address",
-  "Other Information",
+  "Point Of Contacts",
+  // "Billing Address",
+  // "Shipping Address",
+  // "Other Information",
 ];
 
 const requiredSections = ["About"];
@@ -22,8 +22,14 @@ export default function AddAccountModal({ onClose }) {
     type: "",
     parentAccount: "",
     owner: "",
-    emails: [""],
-    phones: [""],
+    contacts: [
+  {
+    name: "",
+    email: "",
+    contact: "",
+    designation: ""
+  }
+],
     billingCity: "",
     billingState: "",
     billingCountry: "",
@@ -74,14 +80,26 @@ export default function AddAccountModal({ onClose }) {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const addEmail = () => {
-    setForm((prev) => ({ ...prev, emails: [...prev.emails, ""] }));
-  };
-
-  const addPhone = () => {
-    setForm((prev) => ({ ...prev, phones: [...prev.phones, ""] }));
-  };
-
+const addContact = () => {
+  updateField("contacts", [
+    ...form.contacts,
+    {
+      name: "",
+      email: "",
+      contact: "",
+      designation: "",
+    },
+  ]);
+};
+const updateContact = (index, field, value) => {
+  const copy = [...form.contacts];
+  copy[index][field] = value;
+  updateField("contacts", copy);
+};
+const removeContact = (index) => {
+  const copy = form.contacts.filter((_, i) => i !== index);
+  updateField("contacts", copy);
+};
   return (
     <div className="fixed inset-0 z-50 flex">
 
@@ -110,10 +128,10 @@ export default function AddAccountModal({ onClose }) {
                 {sec}
               </div>
             ))}
-          </div>
+          </div> 
 
           {/* SEARCH */}
-          <div className="mt-auto">
+          {/* <div className="mt-auto">
             <div className="relative mt-4">
               <Search className="w-4 h-4 absolute left-2 top-2.5 text-gray-400" />
               <input
@@ -121,7 +139,7 @@ export default function AddAccountModal({ onClose }) {
                 className="w-full pl-7 pr-2 py-2 border rounded text-sm"
               />
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* CONTENT */}
@@ -130,18 +148,18 @@ export default function AddAccountModal({ onClose }) {
           {/* HEADER */}
           <div className="flex justify-between items-center px-6 py-4 border-b sticky top-0 bg-white z-10">
             <h2 className="text-blue-600 font-semibold text-lg">
-              Add Account
+              Add Customer
             </h2>
 
             <div className="flex items-center gap-4">
-              <label className="flex items-center gap-2 text-sm">
+              {/* <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={showRequired}
                   onChange={() => setShowRequired(!showRequired)}
                 />
                 Show Required & Important Fields
-              </label>
+              </label> */}
 
               <button onClick={onClose}>
                 <X />
@@ -161,28 +179,26 @@ export default function AddAccountModal({ onClose }) {
 
                   <div className="col-span-2">
                     <label className="text-xs text-gray-500">
-                      Account Name *
+                      Customer Name *
                     </label>
                     <input
-                      className={`w-full border rounded px-3 py-2 ${
-                        !form.accountName ? "border-red-500" : ""
-                      }`}
-                      value={form.accountName}
+                     className="w-full border rounded px-3 py-2"
+                      value={form.customerName}
                       onChange={(e) =>
-                        updateField("accountName", e.target.value)
+                        updateField("customerName", e.target.value)
                       }
                     />
                   </div>
 
-                  <input
-                    placeholder="Website"
-                    className="border rounded px-3 py-2"
+                   <textarea
+                    placeholder="Address"
+                    className="col-span-2 border rounded px-3 py-2"
                     onChange={(e) =>
-                      updateField("website", e.target.value)
+                      updateField("address", e.target.value)
                     }
                   />
 
-                  <select
+                  {/* <select
                     className="border rounded px-3 py-2"
                     onChange={(e) =>
                       updateField("type", e.target.value)
@@ -191,131 +207,173 @@ export default function AddAccountModal({ onClose }) {
                     <option>Type</option>
                     <option>Customer</option>
                     <option>Partner</option>
-                  </select>
+                  </select> */}
 
                   <input
-                    placeholder="Parent Account"
+                    placeholder="City"
                     className="border rounded px-3 py-2"
                     onChange={(e) =>
-                      updateField("parentAccount", e.target.value)
+                      updateField("city", e.target.value)
                     }
                   />
 
                   <input
-                    placeholder="Owner"
+                    placeholder="State"
                     className="border rounded px-3 py-2"
                     onChange={(e) =>
-                      updateField("owner", e.target.value)
+                      updateField("state", e.target.value)
+                    }
+                  />
+                   <input
+                    placeholder="Pincode"
+                    className="border rounded px-3 py-2"
+                    onChange={(e) =>
+                      updateField("pincode", e.target.value)
+                    }
+                  />
+                   <input
+                    placeholder="CIN"
+                    className="border rounded px-3 py-2"
+                    onChange={(e) =>
+                      updateField("cin", e.target.value)
+                    }
+                  />
+                   <input
+                    placeholder="GST"
+                    className="border rounded px-3 py-2"
+                    onChange={(e) =>
+                      updateField("gst", e.target.value)
                     }
                   />
 
-                  <textarea
-                    placeholder="Description"
-                    className="col-span-2 border rounded px-3 py-2"
-                    onChange={(e) =>
-                      updateField("description", e.target.value)
-                    }
-                  />
+                  
                 </div>
               </section>
             )}
 
             {/* GET IN TOUCH */}
-            {isVisible("Get in Touch") && (
-              <section ref={(el) => (sectionRefs.current["Get in Touch"] = el)}>
-                <h3 className="font-semibold mb-4">Get in Touch</h3>
+          {isVisible("Point Of Contacts") && (
+  <section
+    ref={(el) => (sectionRefs.current["Point Of Contacts"] = el)}
+    className="space-y-5"
+  >
+    <div className="flex items-center justify-between">
+      <div>
+        <h3 className="text-base font-semibold text-slate-900">
+          Point Of Contacts
+        </h3>
+       
+      </div>
 
-                <div className="grid grid-cols-2 gap-6">
+      <button
+        type="button"
+        onClick={addContact}
+        className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100 transition"
+      >
+        + Add Contact
+      </button>
+    </div>
 
-                  {/* EMAILS */}
-                  <div>
-                    <label className="text-xs text-gray-500">Emails</label>
+    <div className="space-y-4">
+      {form.contacts.map((contact, index) => (
+        <div
+          key={index}
+          className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+        >
+          <div className="flex items-center justify-between mb-5">
+            <h4 className="font-semibold text-slate-700">
+              Contact {index + 1}
+            </h4>
 
-                    {form.emails.map((email, i) => (
-                      <div key={i} className="flex items-center gap-2 mt-2">
-
-                        <input type="radio" name="primaryEmail" />
-
-                        <select className="border rounded px-2 py-2 text-sm">
-                          <option>Office</option>
-                          <option>Personal</option>
-                        </select>
-
-                        <input
-                          value={email}
-                          onChange={(e) => {
-                            const copy = [...form.emails];
-                            copy[i] = e.target.value;
-                            updateField("emails", copy);
-                          }}
-                          className="flex-1 border rounded px-3 py-2 text-sm"
-                        />
-
-                        {i > 0 && (
-                          <button
-                            onClick={() => {
-                              const copy = form.emails.filter((_, idx) => idx !== i);
-                              updateField("emails", copy);
-                            }}
-                          >
-                            🗑
-                          </button>
-                        )}
-                      </div>
-                    ))}
-
-                    <button onClick={addEmail} className="text-blue-600 text-sm mt-3">
-                      + Add Email
-                    </button>
-                  </div>
-
-                  {/* PHONES */}
-                  <div>
-                    <label className="text-xs text-gray-500">Phone Numbers</label>
-
-                    {form.phones.map((phone, i) => (
-                      <div key={i} className="flex items-center gap-2 mt-2">
-
-                        <input type="radio" name="primaryPhone" />
-
-                        <select className="border rounded px-2 py-2 text-sm">
-                          <option>Mobile</option>
-                          <option>Work</option>
-                        </select>
-
-                        <input
-                          value={phone}
-                          onChange={(e) => {
-                            const copy = [...form.phones];
-                            copy[i] = e.target.value;
-                            updateField("phones", copy);
-                          }}
-                          className="border rounded px-3 py-2 text-sm"
-                        />
-
-                        {i > 0 && (
-                          <button
-                            onClick={() => {
-                              const copy = form.phones.filter((_, idx) => idx !== i);
-                              updateField("phones", copy);
-                            }}
-                          >
-                            🗑
-                          </button>
-                        )}
-                      </div>
-                    ))}
-
-                    <button onClick={addPhone} className="text-blue-600 text-sm mt-3">
-                      + Add Phone
-                    </button>
-                  </div>
-                </div>
-              </section>
+            {form.contacts.length > 1 && (
+              <button
+                type="button"
+                onClick={() => removeContact(index)}
+                className="text-red-600 hover:text-red-700 font-medium"
+              >
+                Remove
+              </button>
             )}
+          </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+            {/* Name */}
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">
+                Name
+              </label>
+
+              <input
+                type="text"
+                placeholder="Enter Name"
+                value={contact.name}
+                onChange={(e) =>
+                  updateContact(index, "name", e.target.value)
+                }
+                className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            {/* Email */}
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">
+                Email
+              </label>
+
+              <input
+                type="email"
+                placeholder="Enter Email"
+                value={contact.email}
+                onChange={(e) =>
+                  updateContact(index, "email", e.target.value)
+                }
+                className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            {/* Contact */}
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">
+                Contact
+              </label>
+
+              <input
+                type="text"
+                placeholder="Enter Contact"
+                value={contact.contact}
+                onChange={(e) =>
+                  updateContact(index, "contact", e.target.value)
+                }
+                className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+            {/* Designation */}
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">
+                Designation
+              </label>
+
+              <input
+                type="text"
+                placeholder="Enter Designation"
+                value={contact.designation}
+                onChange={(e) =>
+                  updateContact(index, "designation", e.target.value)
+                }
+                className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
             {/* BILLING */}
-            {isVisible("Billing Address") && (
+            {/* {isVisible("Billing Address") && (
               <section ref={(el) => (sectionRefs.current["Billing Address"] = el)}>
                 <h3 className="font-semibold mb-4">Billing Address</h3>
 
@@ -325,10 +383,10 @@ export default function AddAccountModal({ onClose }) {
                   <input placeholder="Country" className="border px-3 py-2 rounded" />
                 </div>
               </section>
-            )}
+            )} */}
 
             {/* SHIPPING */}
-            {isVisible("Shipping Address") && (
+            {/* {isVisible("Shipping Address") && (
               <section ref={(el) => (sectionRefs.current["Shipping Address"] = el)}>
                 <h3 className="font-semibold mb-4">Shipping Address</h3>
 
@@ -338,16 +396,16 @@ export default function AddAccountModal({ onClose }) {
                   <input placeholder="Country" className="border px-3 py-2 rounded" />
                 </div>
               </section>
-            )}
+            )} */}
 
             {/* OTHER */}
-            {isVisible("Other Information") && (
+            {/* {isVisible("Other Information") && (
               <section ref={(el) => (sectionRefs.current["Other Information"] = el)}>
                 <h3 className="font-semibold mb-4">Other Information</h3>
 
                 <textarea className="w-full border rounded px-3 py-2 h-32" />
               </section>
-            )}
+            )} */}
           </div>
 
           {/* FOOTER */}

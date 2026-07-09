@@ -131,7 +131,7 @@ export default function Login() {
               <div>
 
                 <h1 className="text-3xl font-black tracking-wide">
-                  Enterprise CRM
+                  Enterprise SPF
                 </h1>
 
                 <p className="text-blue-200 text-sm mt-1">

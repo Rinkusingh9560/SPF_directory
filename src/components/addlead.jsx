@@ -1,45 +1,131 @@
-import { useState, useRef, useEffect } from "react";
-import { X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Paperclip, Plus, Upload, X } from "lucide-react";
 
 const allSections = [
-  "General Information",
-  "Communication",
-  "Location",
   "Professional",
-  "Requirements",
-  "Attachments"
-  ];
+  "Point of Contact",
+  "General Information",
+  "Requirement",
+  "Attachments",
+];
 
+const customerOptions = [
+  "ABC Technologies",
+  "XYZ Pvt Ltd",
+  "Infosys",
+  "TCS",
+];
+
+const sourceOptions = ["Website", "Referral", "Campaign", "LinkedIn", "Walk-in", "Others"];
+const levelOptions = ["Cold", "Warm", "Hot"];
+const priorityOptions = ["Low", "Medium", "High"];
+const statusOptions = ["New", "Contacted", "Qualified", "Won", "Lost"];
+
+const createEmptyContact = () => ({
+  name: "",
+  email: "",
+  mobileNumber: "",
+  designation: "",
+});
+
+const inputClassName =
+  "w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+const labelClassName = "mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500";
+
+function Field({ label, children }) {
+  return (
+    <label className="block">
+      <span className={labelClassName}>{label}</span>
+      {children}
+    </label>
+  );
+}
 
 export default function AddLeadModal({ onClose }) {
-  const [activeSection, setActiveSection] = useState("General Information");
-
+  const [activeSection, setActiveSection] = useState("Professional");
+  const [isAddingCustomer, setIsAddingCustomer] = useState(false);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [form, setForm] = useState({
-    firstName: "",
+    customerName: "",
+    newCustomerName: "",
     source: "",
-    lastName: "",
-    emails: [""],
-    phones: [""],
+    address: "",
     city: "",
     state: "",
-    company: "",
-    customerName: "",
+    pincode: "",
+    CIN: "",
+    GSTIN: "",
+    contacts: [createEmptyContact()],
+    level: "",
+    priority: "",
+    status: "",
+    statusremarks: "",
+    requirementNotes: "",
+    attachments: [],
   });
 
   const sectionRefs = useRef({});
-  const customers = [
-    "ABC Technologies",
-    "XYZ Pvt Ltd",
-    "Infosys",
-    "TCS",
-  ];
+  const contentRef = useRef(null);
 
+  useEffect(() => {
+    const container = contentRef.current;
 
-  const visibleSections = allSections;
+    if (!container) {
+      return undefined;
+    }
 
-  const isVisible = () => true;
+    const handleScroll = () => {
+      for (const section of allSections) {
+        const element = sectionRefs.current[section];
 
-  // Scroll to section
+        if (!element) {
+          continue;
+        }
+
+        const top = element.offsetTop - container.offsetTop;
+        const bottom = top + element.offsetHeight;
+        const scrollPosition = container.scrollTop + 120;
+
+        if (scrollPosition >= top && scrollPosition < bottom) {
+          setActiveSection(section);
+          break;
+        }
+      }
+    };
+
+    handleScroll();
+    container.addEventListener("scroll", handleScroll);
+
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const updateField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateContact = (index, key, value) => {
+    setForm((prev) => ({
+      ...prev,
+      contacts: prev.contacts.map((contact, contactIndex) =>
+        contactIndex === index ? { ...contact, [key]: value } : contact
+      ),
+    }));
+  };
+
+  const addContact = () => {
+    setForm((prev) => ({
+      ...prev,
+      contacts: [...prev.contacts, createEmptyContact()],
+    }));
+  };
+
+  const removeContact = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      contacts: prev.contacts.filter((_, contactIndex) => contactIndex !== index),
+    }));
+  };
+
   const scrollTo = (section) => {
     sectionRefs.current[section]?.scrollIntoView({
       behavior: "smooth",
@@ -47,400 +133,473 @@ export default function AddLeadModal({ onClose }) {
     });
   };
 
-  // Scroll spy
-  useEffect(() => {
-    const handleScroll = () => {
-      for (let sec of visibleSections) {
-        const el = sectionRefs.current[sec];
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 150 && rect.bottom >= 150) {
-            setActiveSection(sec);
-            break;
-          }
-        }
-      }
+  const setCustomerMode = (shouldAddCustomer) => {
+    setIsAddingCustomer(shouldAddCustomer);
+    setForm((prev) => ({
+      ...prev,
+      customerName: shouldAddCustomer ? "" : prev.customerName,
+      newCustomerName: shouldAddCustomer ? prev.newCustomerName : "",
+    }));
+  };
+
+  const handleFiles = (fileList) => {
+    const files = Array.from(fileList ?? []);
+
+    if (!files.length) {
+      return;
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      attachments: [...prev.attachments, ...files],
+    }));
+  };
+
+  const removeAttachment = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      attachments: prev.attachments.filter((_, fileIndex) => fileIndex !== index),
+    }));
+  };
+
+  const handleSubmit = () => {
+    const payload = {
+      ...form,
+      customerName: isAddingCustomer ? form.newCustomerName : form.customerName,
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [visibleSections]);
-
-  
-  const updateField = (key, value) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const addEmail = () => {
-    setForm((prev) => ({ ...prev, emails: [...prev.emails, ""] }));
-  };
-
-  const addPhone = () => {
-    setForm((prev) => ({ ...prev, phones: [...prev.phones, ""] }));
+    console.log(payload);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex">
-      {/* BACKDROP */}
-      <div
-        className="absolute inset-0 bg-black/40"
-        onClick={onClose}
-      ></div>
+      <div className="absolute inset-0 bg-slate-950/40" onClick={onClose}></div>
 
-      {/* MODAL */}
-      <div className="relative bg-white w-full max-w-6xl h-full flex ml-auto shadow-xl">
-
-        {/* SIDEBAR */}
-        <div className="w-[220px] border-r p-4 flex flex-col">
-          <div className="space-y-3">
-            {visibleSections.map((sec) => (
-              <div
-                key={sec}
-                onClick={() => scrollTo(sec)}
-                className={`cursor-pointer text-sm px-2 py-1 border-l-2 ${
-                  activeSection === sec
-                    ? "text-blue-600 border-blue-600 font-medium"
-                    : "text-gray-500 border-transparent"
+      <div className="relative ml-auto flex h-full w-full max-w-6xl bg-white shadow-2xl">
+        <aside className="hidden w-[220px] border-r border-slate-200 bg-slate-50 p-4 lg:block">
+          <div className="space-y-2">
+            {allSections.map((section) => (
+              <button
+                key={section}
+                type="button"
+                onClick={() => scrollTo(section)}
+                className={`w-full border-l-2 px-3 py-2 text-left text-sm transition ${
+                  activeSection === section
+                    ? "border-blue-600 bg-blue-50 font-semibold text-blue-700"
+                    : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
                 }`}
               >
-                {sec}
-              </div>
+                {section}
+              </button>
             ))}
           </div>
-        </div>
+        </aside>
 
-        {/* CONTENT */}
-        <div className="flex-1 flex flex-col">
-
-          {/* HEADER */}
-          <div className="flex justify-between items-center px-6 py-4 border-b sticky top-0 bg-white z-10">
-            <h2 className="text-blue-600 font-semibold text-lg">
-              Add Lead
-            </h2>
-
-            <div className="flex items-center gap-4">
-              
-
-              <button onClick={onClose}>
-                <X />
-              </button>
+        <div className="flex flex-1 flex-col">
+          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+            <div>
+              <h2 className="text-lg font-semibold text-blue-700">Add Opportunity</h2>
+              <p className="text-sm text-slate-500">Capture customer details, contacts, and requirements.</p>
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <X size={20} />
+            </button>
           </div>
 
-          {/* FORM */}
-          <div className="flex-1 overflow-auto px-6 py-4 space-y-10">
+          <div ref={contentRef} className="flex-1 space-y-10 overflow-auto px-6 py-6">
+            <section ref={(element) => (sectionRefs.current.Professional = element)} className="space-y-5">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">Professional</h3>
+                {/* <p className="text-sm text-slate-500">Choose an existing customer or create a new one for this lead.</p> */}
+              </div>
 
-            {/* GENERAL */}
-            {isVisible("General Information") && (
-              <section
-                ref={(el) =>
-                  (sectionRefs.current["General Information"] = el)
-                }
-              >
-                <h3 className="font-semibold mb-4">
-                  General Information
-                </h3>
+              {/* <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setCustomerMode(false)}
+                  className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                    !isAddingCustomer
+                      ? "border-blue-600 bg-blue-50 text-blue-700"
+                      : "border-slate-200 text-slate-600 hover:border-slate-300"
+                  }`}
+                >
+                  Select Existing Customer
+                </button>
 
-                <div className="grid grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => setCustomerMode(true)}
+                  className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                    isAddingCustomer
+                      ? "border-blue-600 bg-blue-50 text-blue-700"
+                      : "border-slate-200 text-slate-600 hover:border-slate-300"
+                  }`}
+                >
+                  Add New Customer
+                </button>
+              </div> */}
 
-                  <div>
-                    <label className="text-xs text-gray-500">
-                      First Name
-                    </label>
-                    <input
-                      className="w-full border rounded px-3 py-2"
-                      value={form.firstName}
-                      onChange={(e) =>
-                        updateField("firstName", e.target.value)
-                      }
-                    />
-                  </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Field label="Customer Name">
+                  {isAddingCustomer ? (
+                    <div className="space-y-2">
+                      <input
+                        className={inputClassName}
+                        placeholder="Enter customer name"
+                        value={form.newCustomerName}
+                        onChange={(event) => updateField("newCustomerName", event.target.value)}
+                      />
 
-                  <div>
-                    <label className="text-xs text-gray-500">
-                      Last Name 
-                    </label>
-                    <input
-                     className="w-full border rounded px-3 py-2"
-                      value={form.lastName}
-                      onChange={(e) =>
-                        updateField("lastName", e.target.value)
-                      }
-                    />
-
-                  </div>
-                </div>
-                  <div>
-                    <label className="text-xs text-gray-500">
-                      Source
-                    </label>
-                    <input
-                      className="w-full border rounded px-3 py-2"
-                      value={form.source}
-                      onChange={(e)=>updateField("source", e.target.value)}
-                    />
-                  </div>
-
-              </section>
-            )}
-
-           {/* COMMUNICATION */}
-            {isVisible("Communication") && (
-            <section
-                ref={(el) => (sectionRefs.current["Communication"] = el)}
-            >
-                <h3 className="font-semibold mb-4">Communication</h3>
-
-                <div className="grid grid-cols-2 gap-6">
-
-                {/* EMAILS */}
-                <div>
-                    <label className="text-xs text-gray-500">Emails</label>
-
-                    {form.emails.map((email, i) => (
-                    <div key={i} className="flex items-center gap-2 mt-2">
-
-                        {/* Radio */}
-                        <input
-                        type="radio"
-                        name="primaryEmail"
-                        className="mt-1"
-                        />
-
-                        {/* Type */}
-                        <select className="border rounded px-2 py-2 text-sm">
-                        <option>Office</option>
-                        <option>Personal</option>
-                        </select>
-
-                        {/* Input */}
-                        <input
-                        value={email}
-                        onChange={(e) => {
-                            const copy = [...form.emails];
-                            copy[i] = e.target.value;
-                            updateField("emails", copy);
-                        }}
-                        placeholder={`Email #${i + 1}`}
-                        className="flex-1 border rounded px-3 py-2 text-sm"
-                        />
-
-                        {/* Delete */}
-                        {i > 0 && (
-                        <button
-                            onClick={() => {
-                            const copy = form.emails.filter(
-                                (_, index) => index !== i
-                            );
-                            updateField("emails", copy);
-                            }}
-                            className="text-gray-400 hover:text-red-500"
-                        >
-                            🗑
-                        </button>
-                        )}
+                      <button
+                        type="button"
+                        onClick={() => setCustomerMode(false)}
+                        className="text-sm font-medium text-blue-700 transition hover:text-blue-800"
+                      >
+                        Choose Existing Customer
+                      </button>
                     </div>
-                    ))}
+                  ) : (
+                    <select
+                      className={inputClassName}
+                      value={form.customerName}
+                      onChange={(event) => {
+                        if (event.target.value === "__add_new__") {
+                          setCustomerMode(true);
+                          return;
+                        }
 
-                    <button
-                    onClick={addEmail}
-                    className="text-blue-600 text-sm mt-3"
+                        setCustomerMode(false);
+                        updateField("customerName", event.target.value);
+                      }}
                     >
-                    + Add Email
-                    </button>
-                </div>
+                      <option value="__add_new__">Add New Customer+</option>
+                      <option value="">Select customer</option>
+                      {customerOptions.map((customer) => (
+                        <option key={customer} value={customer}>
+                          {customer}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </Field>
 
-                {/* PHONES */}
-                <div>
-                    <label className="text-xs text-gray-500">
-                    Contact Number
-                    </label>
-
-                    {form.phones.map((phone, i) => (
-                    <div key={i} className="flex items-center gap-2 mt-2">
-
-                        {/* Radio */}
-                        <input
-                        type="radio"
-                        name="primaryPhone"
-                        className="mt-1"
-                        />
-
-                        {/* Type */}
-                        <select className="border rounded px-2 py-2 text-sm">
-                        <option>Mobile</option>
-                        <option>Work</option>
-                        </select>
-
-                        {/* Country + Input */}
-                        <div className="flex border rounded overflow-hidden">
-                        <div className="px-2 bg-gray-100 flex items-center text-sm">
-                            🇮🇳 +91
-                        </div>
-
-                        <input
-                            value={phone}
-                            onChange={(e) => {
-                            const copy = [...form.phones];
-                            copy[i] = e.target.value;
-                            updateField("phones", copy);
-                            }}
-                            placeholder="9999999999"
-                            className="px-3 py-2 outline-none text-sm w-[140px]"
-                        />
-                        </div>
-
-                        {/* Delete */}
-                        {i > 0 && (
-                        <button
-                            onClick={() => {
-                            const copy = form.phones.filter(
-                                (_, index) => index !== i
-                            );
-                            updateField("phones", copy);
-                            }}
-                            className="text-gray-400 hover:text-red-500"
-                        >
-                            🗑
-                        </button>
-                        )}
-                    </div>
+                <Field label="Source">
+                  <select
+                    className={inputClassName}
+                    value={form.source}
+                    onChange={(event) => updateField("source", event.target.value)}
+                  >
+                    <option value="">Select source</option>
+                    {sourceOptions.map((source) => (
+                      <option key={source} value={source}>
+                        {source}
+                      </option>
                     ))}
+                  </select>
+                </Field>
 
-                    <button
-                    onClick={addPhone}
-                    className="text-blue-600 text-sm mt-3"
-                    >
-                    + Add Phone
-                    </button>
-                </div>
-                </div>
+                <Field label="Address">
+                  <input
+                    className={inputClassName}
+                    placeholder="Street, area, landmark"
+                    value={form.address}
+                    onChange={(event) => updateField("address", event.target.value)}
+                  />
+                </Field>
 
-        
-          
-            </section>
-            )}
-            
-            {/* LOCATION */}
-            {isVisible("Location") && (
-              <section
-                ref={(el) =>
-                  (sectionRefs.current["Location"] = el)
-                }
-              >
-                <h3 className="font-semibold mb-4">Location</h3>
+                <Field label="City">
+                  <input
+                    className={inputClassName}
+                    placeholder="Enter city"
+                    value={form.city}
+                    onChange={(event) => updateField("city", event.target.value)}
+                  />
+                </Field>
 
-                <div className="grid grid-cols-2 gap-4">
-<input placeholder="Address" className="border rounded px-3 py-2" />
-<input placeholder="Pincode" className="border rounded px-3 py-2" />
-<input placeholder="City" className="border rounded px-3 py-2" />
-<input placeholder="State" className="border rounded px-3 py-2" />
-</div>
-              </section>
-            )}
+                <Field label="State">
+                  <input
+                    className={inputClassName}
+                    placeholder="Enter state"
+                    value={form.state}
+                    onChange={(event) => updateField("state", event.target.value)}
+                  />
+                </Field>
 
-            {/* PROFESSIONAL */}
-            <section
-              ref={(el)=>(sectionRefs.current["Professional"]=el)}
-            >
-              <h3 className="font-semibold mb-4">Professional</h3>
-              <div className="grid grid-cols-2 gap-4">
-{/* Row 1 */}
-<input
-  placeholder="Company Name"
-  className="border rounded px-3 py-2"
-/>
+                <Field label="Pincode">
+                  <input
+                    className={inputClassName}
+                    placeholder="Enter pincode"
+                    value={form.pincode}
+                    onChange={(event) => updateField("pincode", event.target.value)}
+                  />
+                </Field>
+                <Field label="CIN">
+                  <input
+                    className={inputClassName}
+                    placeholder="Enter CIN"
+                    value={form.cin}
+                    onChange={(event) => updateField("cin", event.target.value)}
+                  />
+                </Field>
+                <Field label="GSTIN">
+                  <input
+                    className={inputClassName}
+                    placeholder="Enter GSTIN"
+                    value={form.gstin}
+                    onChange={(event) => updateField("gstin", event.target.value)}
+                  />
+                </Field>
 
-<select
-  name="customerName"
-  value={form.customerName}
-  onChange={(e) => {
-    if (e.target.value === "__add__") {
-      alert("Open Add Customer");
-      return;
-    }
-
-    updateField("customerName", e.target.value);
-  }}
-  className="border rounded px-3 py-2"
->
-  <option value="">Select Customer</option>
-
-  {customers.map((customer) => (
-    <option key={customer} value={customer}>
-      {customer}
-    </option>
-  ))}
-
-  <option value="__add__">➕ Add Customer</option>
-</select>
-
-    {/* Row 2 */}
-<select className="border rounded px-3 py-2">
-  <option>Select Status</option>
-  <option>New</option>
-  <option>Contacted</option>
-  <option>Qualified</option>
-  <option>Won</option>
-  <option>Lost</option>
-</select>
-
-<select className="border rounded px-3 py-2">
-  <option>Select Priority</option>
-  <option>Low</option>
-  <option>Medium</option>
-  <option>High</option>
-</select>
-
-{/* Row 3 */}
-<input
-  type="date"
-  className="border rounded px-3 py-2 col-span-2"/>
               </div>
             </section>
 
+            <section ref={(element) => (sectionRefs.current["Point of Contact"] = element)} className="space-y-5">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-base font-semibold text-slate-900">Point of Contact</h3>
+                  <p className="text-sm text-slate-500">Add one or more customer contacts for this lead.</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={addContact}
+                  className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100"
+                >
+                  <Plus size={16} />
+                  Add Contact
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {form.contacts.map((contact, index) => (
+                  <div key={index} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h4 className="text-sm font-semibold text-slate-700">Contact {index + 1}</h4>
+
+                      {form.contacts.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeContact(index)}
+                          className="text-sm font-medium text-rose-600 transition hover:text-rose-700"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <Field label="Name">
+                        <input
+                          className={inputClassName}
+                          placeholder="Contact name"
+                          value={contact.name}
+                          onChange={(event) => updateContact(index, "name", event.target.value)}
+                        />
+                      </Field>
+
+                      <Field label="Email">
+                        <input
+                          className={inputClassName}
+                          type="email"
+                          placeholder="name@company.com"
+                          value={contact.email}
+                          onChange={(event) => updateContact(index, "email", event.target.value)}
+                        />
+                      </Field>
+
+                      <Field label="Mobile Number">
+                        <input
+                          className={inputClassName}
+                          placeholder="Enter mobile number"
+                          value={contact.mobileNumber}
+                          onChange={(event) => updateContact(index, "mobileNumber", event.target.value)}
+                        />
+                      </Field>
+
+                      <Field label="Designation">
+                        <input
+                          className={inputClassName}
+                          placeholder="Enter designation"
+                          value={contact.designation}
+                          onChange={(event) => updateContact(index, "designation", event.target.value)}
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section ref={(element) => (sectionRefs.current["General Information"] = element)} className="space-y-5">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">General Information</h3>
+                <p className="text-sm text-slate-500">Set how this lead should be categorized and prioritized.</p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <Field label="Level">
+                  <select
+                    className={inputClassName}
+                    value={form.level}
+                    onChange={(event) => updateField("level", event.target.value)}
+                  >
+                    <option value="">Select level</option>
+                    {levelOptions.map((level) => (
+                      <option key={level} value={level}>
+                        {level}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Priority">
+                  <select
+                    className={inputClassName}
+                    value={form.priority}
+                    onChange={(event) => updateField("priority", event.target.value)}
+                  >
+                    <option value="">Select priority</option>
+                    {priorityOptions.map((priority) => (
+                      <option key={priority} value={priority}>
+                        {priority}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Status">
+                  <select
+                    className={inputClassName}
+                    value={form.status}
+                    onChange={(event) => updateField("status", event.target.value)}
+                  >
+                    <option value="">Select status</option>
+                    {statusOptions.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="status-remarks">
+  <input
+    className={inputClassName}
+    style={{ width: '800px' }} // Or use a fixed width like style={{ width: '400px' }}
+    placeholder="Enter status-remarks"
+    value={form.statusremarks}
+    onChange={(event) => updateField("statusremarks", event.target.value)}
+  />
+</Field>
+              </div>
+            </section>
             
-{/* Additional */}
-<section ref={(el)=>(sectionRefs.current["Requirement"]=el)}>
-<h3 className="font-semibold mb-4">Requirement</h3>
-<textarea className="w-full border rounded px-3 py-2 h-32" placeholder="Notes"></textarea>
-</section>
 
-{/* Multiple Attachments */}
-<section ref={(el) => (sectionRefs.current["Attachments"] = el)}>
-  <h3 className="font-semibold mb-4">Attachments</h3>
+            <section ref={(element) => (sectionRefs.current.Requirement = element)} className="space-y-5">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">Requirement</h3>
+                <p className="text-sm text-slate-500">Capture requirement details and any supporting notes.</p>
+              </div>
 
-  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-    <input
-      type="file"
-      multiple
-      className="block w-full text-sm text-gray-500
-      file:mr-4 file:py-2 file:px-4
-      file:rounded file:border-0
-      file:bg-blue-50 file:text-blue-600
-      hover:file:bg-blue-100"
-    />
+              <Field label="Notes">
+                <textarea
+                  className={`${inputClassName} min-h-36 resize-y`}
+                  placeholder="Describe the requirement, scope, timeline, or any extra notes"
+                  value={form.requirementNotes}
+                  onChange={(event) => updateField("requirementNotes", event.target.value)}
+                />
+              </Field>
+            </section>
+            <div className="space-y-6"></div>
 
-    <p className="text-xs text-gray-500 mt-2">
-      You can upload multiple files (PDF, DOC, JPG, PNG, etc.)
-    </p>
-  </div>
-</section>
+            <section ref={(element) => (sectionRefs.current.Attachments = element)} className="space-y-5">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">Attachments</h3>
+                <p className="text-sm text-slate-500">Upload files directly or drag and drop them into the area below.</p>
+              </div>
 
+              <label
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition ${
+                  isDraggingFiles
+                    ? "border-blue-500 bg-blue-50"
+                    : "border-slate-300 bg-slate-50 hover:border-blue-400 hover:bg-blue-50/60"
+                }`}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                  setIsDraggingFiles(true);
+                }}
+                onDragLeave={() => setIsDraggingFiles(false)}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setIsDraggingFiles(false);
+                  handleFiles(event.dataTransfer.files);
+                }}
+              >
+                <input
+                  type="file"
+                  multiple
+                  className="hidden"
+                  onChange={(event) => handleFiles(event.target.files)}
+                />
+
+                <div className="mb-4 rounded-full bg-blue-100 p-3 text-blue-700">
+                  <Upload size={22} />
+                </div>
+
+                <p className="text-sm font-semibold text-slate-800">Upload Files</p>
+                <p className="mt-2 text-sm text-slate-500">or Drag &amp; Drop Files</p>
+                <p className="mt-3 text-xs text-slate-400">Supports PDF, DOC, JPG, PNG and similar files.</p>
+              </label>
+
+              {form.attachments.length > 0 && (
+                <div className="space-y-2">
+                  {form.attachments.map((file, index) => (
+                    <div
+                      key={`${file.name}-${index}`}
+                      className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3"
+                    >
+                      <div className="flex items-center gap-3 overflow-hidden">
+                        <Paperclip size={16} className="shrink-0 text-slate-400" />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-slate-700">{file.name}</p>
+                          <p className="text-xs text-slate-400">
+                            {(file.size / 1024).toFixed(1)} KB
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeAttachment(index)}
+                        className="text-sm font-medium text-rose-600 transition hover:text-rose-700"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
+          <div className="space-y-6"></div>
 
-          {/* FOOTER */}
-          <div className="border-t p-4 flex justify-end gap-3 sticky bottom-0 bg-white">
+          <div className="sticky bottom-0 flex justify-end gap-3 border-t border-slate-200 bg-white p-4">
             <button
+              type="button"
               onClick={onClose}
-              className="px-4 py-2 border rounded"
+              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               Cancel
             </button>
 
             <button
-              className="px-4 py-2 bg-blue-600 text-white rounded"
-              onClick={() => console.log(form)}
+              type="button"
+              onClick={handleSubmit}
+              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
             >
               Save
             </button>
