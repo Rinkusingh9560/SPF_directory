@@ -25,13 +25,18 @@ import QuotationSystem from './pages/QuotationSystem';
 import Landing from './components/landing';
 import DepartmentsPage from './pages/DepartmentsPage';
 import Login from './components/Login';
+import ProtectedRoute from './components/protectedroute';
 
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<DashboardPage />} />
+        <Route path="/" element={
+          <ProtectedRoute>
+          <DashboardPage />
+          </ProtectedRoute>
+          } />
         <Route path="/leads" element={<LeadsPage/>} />
         <Route path="/deals" element={<DealsPage/>} />
         <Route path="/tasks" element={<TasksPage/>} />

@@ -46,7 +46,7 @@ export default function AddDealDrawer({ isOpen, onClose, onAddCustomer }) {
   const fields = [
     ["Unique ID", "uniqueId", "text"],
     ["Lead ID", "leadId", "text"],
-    ["Customer ID", "customerId", "text"],
+    // ["Customer ID", "customerId", "text"],
     ["Customer Name", "customerName", "customer"],
     ["Status", "status", "status"],
     ["Customer PO Number", "customerPONumber", "text"],
